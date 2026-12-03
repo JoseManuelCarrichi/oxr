@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OXR Studio</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23110e0b'/%3E%3Ctext x='6' y='23' font-family='Georgia' font-size='16' fill='%23f6f1e8'%3EO%3C/text%3E%3Ctext x='17' y='23' font-family='Georgia' font-size='16' fill='%23ef871b'%3EX%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="/vendor/deps/katex.min.css">
+    <link rel="stylesheet" href="/vendor/deps/highlight.js.default.min.css">
+    <link rel="stylesheet" href="/vendor/somarkdown/somarkdown.css">
+    <link rel="stylesheet" href="/static/studio.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <span class="brand-mark" aria-hidden="true">O<span>X</span>R</span>
+            <div class="brand-copy">
+                <strong>Studio</strong>
+                <span>Entrada y salida, lado a lado</span>
+            </div>
+        </div>
+        <div class="status-pills" aria-live="polite">
+            <span class="pill" id="model-pill" data-state="unknown">Modelo</span>
+            <span class="pill" id="service-pill" data-state="unknown">Servicios</span>
+        </div>
+        <a class="download" id="download-link" href="" download hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 21h14"></path></svg>
+            Descargar ambos
+        </a>
+    </header>
+
+    <main class="stage">
+        <section class="pane pane-input" aria-label="Documento de entrada">
+            <div class="pane-bar">
+                <div class="pane-heading">
+                    <span class="pane-kicker">Entrada</span>
+                    <h1 id="file-title">Documento</h1>
+                </div>
+                <span class="page-count" id="page-count"></span>
+            </div>
+            <div class="pane-body desk" id="input-body">
+                <button class="dropzone" id="dropzone" type="button">
+                    <span class="sheet-ghost" aria-hidden="true"></span>
+                    <span class="drop-copy">
+                        <strong>Suelta un PDF o una imagen</strong>
+                        <span>o haz clic para elegirlo. Las páginas aparecen aquí en cuanto se leen.</span>
+                    </span>
+                </button>
+                <div class="sheets" id="sheets" hidden></div>
+            </div>
+        </section>
+
+        <div class="vs" aria-hidden="true"><span>vs</span></div>
+
+        <section class="pane pane-output" aria-label="Resultado del parseo">
+            <div class="pane-bar">
+                <div class="pane-heading">
+                    <span class="pane-kicker">Salida</span>
+                    <h2>Parseo</h2>
+                </div>
+                <div class="switch" role="tablist" aria-label="Formato del resultado">
+                    <button class="switch-btn active" id="tab-markdown" type="button" role="tab" aria-selected="true" aria-controls="markdown-view">Markdown</button>
+                    <button class="switch-btn" id="tab-json" type="button" role="tab" aria-selected="false" aria-controls="json-view" tabindex="-1">JSON</button>
+                </div>
+            </div>
+            <div class="pane-body output-body" id="output-body">
+                <p class="error-banner" id="error-banner" role="alert" hidden></p>
+                <ol class="rail" id="rail" hidden>
+                    <li data-step="decoding">Leyendo el documento</li>
+                    <li data-step="inferring">Inferencia del modelo</li>
+                    <li data-step="success">Markdown y JSON listos</li>
+                </ol>
+                <p class="sample-banner" id="sample-banner" hidden>Ejemplo de interfaz. Esta salida no pasó por el modelo.</p>
+                <div class="output-view" id="markdown-view" role="tabpanel" aria-labelledby="tab-markdown">
+                    <div class="empty-output" id="markdown-empty">
+                        <span class="ghost-card">Markdown</span>
+                        <span class="ghost-card muted">JSON</span>
+                        <p>El parseo aparece aquí. Puedes cambiar entre el Markdown y el JSON.</p>
+                    </div>
+                    <article class="reading somarkdown-container" id="markdown-reading" hidden></article>
+                </div>
+                <div class="output-view" id="json-view" role="tabpanel" aria-labelledby="tab-json" hidden>
+                    <div class="json-summary" id="json-summary"></div>
+                    <pre class="json-code" id="json-code"></pre>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="foot">
+        <button class="text-button" id="sample-button" type="button">Abrir ejemplo de interfaz</button>
+        <details class="help">
+            <summary>Cómo cargar el modelo</summary>
+            <ol>
+                <li><code>python scripts/oxr_local.py download</code></li>
+                <li>Arranca vLLM en el puerto 8080 y el layout en el 8081. Hace falta una GPU NVIDIA.</li>
+                <li><code>python scripts/oxr_local.py run documento.pdf --out ./parsed-output</code></li>
+            </ol>
+        </details>
+        <span class="foot-note" id="foot-note"></span>
+    </footer>
+    <input id="file-input" type="file" accept="application/pdf,image/png,image/jpeg,image/webp,image/bmp,image/tiff,.pdf,.png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff" hidden>
+    <div class="drag-veil" id="drag-veil" hidden>
+        <strong>Soltar para leer el documento</strong>
+    </div>
+    <script src="/vendor/somarkdown/somarkdown.umd.min.js"></script>
+    <script type="module" src="/static/studio.js"></script>
+</body>
+</html>

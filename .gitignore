@@ -27,6 +27,7 @@ venv/
 ENV/
 outputs/
 output/
+/models/
 .pytest_cache/
 .coverage
 htmlcov/
