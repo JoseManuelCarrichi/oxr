@@ -38,3 +38,4 @@ include = ["oxr*"]
 
 [tool.setuptools.package-data]
 "oxr.server" = ["demo/**/*", "demo/*"]
+"oxr.studio" = ["static/**/*"]
