@@ -1,0 +1,123 @@
+{
+  "weights": "/tmp/oxr-weights/model.safetensors",
+  "file_bytes": 3068857520,
+  "tied_lm_head_skipped": true,
+  "seconds": 28.85,
+  "unique_bf16_mib": 2629.84,
+  "int8_per_row_mib": 1317.21,
+  "int4_group128_mib": 679.58,
+  "int8_relative_rmse": 0.008164907029514232,
+  "int4_relative_rmse": 0.1186434025265573,
+  "worst": {
+    "int8_per_row": {
+      "name": "visual_tokenizer.vit.vision_model.embeddings.position_embedding.weight",
+      "relative_rmse": 0.028075
+    },
+    "int4_group128": {
+      "name": "visual_tokenizer.vit.vision_model.embeddings.position_embedding.weight",
+      "relative_rmse": 0.248924
+    }
+  },
+  "components": {
+    "llm_embeddings": {
+      "tensors": 1,
+      "quantized_tensors": 1,
+      "params": 155582464,
+      "bf16_mib": 296.75,
+      "int8_per_row_mib": 148.66,
+      "int4_group128_mib": 76.51,
+      "int8_relative_rmse": 0.013741902208360468,
+      "int4_relative_rmse": 0.1396271079145852
+    },
+    "llm_blocks": {
+      "tensors": 309,
+      "quantized_tensors": 196,
+      "params": 440467456,
+      "bf16_mib": 840.12,
+      "int8_per_row_mib": 420.78,
+      "int4_group128_mib": 216.69,
+      "int8_relative_rmse": 0.009006583431051058,
+      "int4_relative_rmse": 0.12088249171992797
+    },
+    "visual_head": {
+      "tensors": 3,
+      "quantized_tensors": 1,
+      "params": 302102520,
+      "bf16_mib": 576.21,
+      "int8_per_row_mib": 288.36,
+      "int4_group128_mib": 148.74,
+      "int8_relative_rmse": 0.008932821349518115,
+      "int4_relative_rmse": 0.11654632669417914
+    },
+    "vision": {
+      "tensors": 437,
+      "quantized_tensors": 164,
+      "params": 413534448,
+      "bf16_mib": 788.75,
+      "int8_per_row_mib": 395.28,
+      "int4_group128_mib": 204.65,
+      "int8_relative_rmse": 0.02390591102904473,
+      "int4_relative_rmse": 0.21826553059657286
+    },
+    "visual_embedding": {
+      "tensors": 1,
+      "quantized_tensors": 1,
+      "params": 67108864,
+      "bf16_mib": 128.0,
+      "int8_per_row_mib": 64.12,
+      "int4_group128_mib": 33.0,
+      "int8_relative_rmse": 0.007858089396238103,
+      "int4_relative_rmse": 0.11728227088211847
+    }
+  },
+  "recommendation": {
+    "policy": "int4_group128 when component relative RMSE <= 3%, otherwise int8 per output row",
+    "by_component": {
+      "llm_embeddings": "int8_per_row",
+      "llm_blocks": "int8_per_row",
+      "visual_head": "int8_per_row",
+      "vision": "int8_per_row",
+      "visual_embedding": "int8_per_row"
+    },
+    "mixed_mib": 1317.2,
+    "chosen": "int8_per_row",
+    "packed_int8_mib": 1318.19,
+    "reason": "Naive int4 stays near 12% relative RMSE overall and 22% on the vision tower. Int8 per output row stays under 1% overall and 2.4% on the vision tower."
+  },
+  "lora": {
+    "reduces_inference_memory": false,
+    "reason": "A LoRA adapter is added on top of the base checkpoint. Inference still loads the BF16 weights unless those weights are themselves quantized."
+  },
+  "activation_probe": {
+    "note": "Error of a random GEMM through the dequantized matrix. NumPy still multiplies in float32, so this measures accuracy, not CPU speed.",
+    "tensors": {
+      "llm.model.layers.0.mlp.up_proj.weight": {
+        "shape": [
+          3072,
+          1024
+        ],
+        "tokens": 32,
+        "int8_output_relative_rmse": 0.008509,
+        "int4_output_relative_rmse": 0.120526
+      },
+      "visual_tokenizer.vit.vision_model.encoder.layers.0.mlp.fc1.weight": {
+        "shape": [
+          4304,
+          1152
+        ],
+        "tokens": 32,
+        "int8_output_relative_rmse": 0.011613,
+        "int4_output_relative_rmse": 0.151858
+      },
+      "visual_tokenizer.head.0.weight": {
+        "shape": [
+          65532,
+          4608
+        ],
+        "tokens": 32,
+        "int8_output_relative_rmse": 0.008895,
+        "int4_output_relative_rmse": 0.116031
+      }
+    }
+  }
+}
